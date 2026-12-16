@@ -1,0 +1,18 @@
+name: FlexDashStatus
+services:
+  dragonfly_db:
+    image: docker.dragonflydb.io/dragonflydb/dragonfly
+    container_name: FDS_Dragonfly
+    restart: always
+    ports:
+      - "60010:6379" # 
+    ulimits:
+      memlock: -1
+    volumes:
+      - dragonflydata:/data
+    command:
+      - "--snapshot_cron=0 * * * *" # Every hr
+    
+
+volumes:
+  dragonflydata:
