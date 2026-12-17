@@ -31,6 +31,77 @@ def header() -> rx.Component:
         width="60%",
     )
 
+def gridboxes(domain, data) -> rx.Component:
+    d = domain.split("_")[1]
+    data_processed = data[:40]
+    c = rx.cond(
+        data[0]["status"] == "UP",
+        rx.color_mode_cond(light = "#16A34A", dark = "#22C55E"),
+        rx.color_mode_cond(light = "#DC2626", dark = "#EF4444")
+    )
+    g_id = f"gradient_{domain.split("_")[1].replace(" ", "_")}"
+    return rx.vstack(
+        rx.hstack(
+            rx.box(width="20px", height="20px", border_radius="8px", background_color=c),
+            rx.text(d, font_size="16px"),
+            rx.spacer(),
+            rx.text(f"{data[0]["ms"]}ms", font_size="13px", opacity=0.75),
+            rx.text(),
+            align="center",
+            spacing="2",
+            padding="8px",
+            width="100%",
+        ),
+        rx.vstack(
+            rx.recharts.area_chart(
+                rx.el.svg.defs(
+                    rx.el.svg.linear_gradient(
+                        rx.el.svg.stop(
+                            offset="5%", stop_color = c, stop_opacity=0.8
+                        ),
+                        rx.el.svg.stop(
+                            offset="95%", stop_color = c, stop_opacity=0.2
+                        ),
+                        id = g_id,
+                        x1 = 0, x2 = 0, y1 = 0, y2 = 1,
+                    ),
+                ),
+                rx.recharts.area(
+                    data_key = "ms",
+                    stroke = c,
+                    fill = f"url(#{g_id})",
+                    type_ = "natural",
+                ),
+                rx.recharts.y_axis(domain=[0, "auto"], hide=True),
+                rx.recharts.graphing_tooltip(),
+                margin= {"top": 20, "right": 0, "bottom":0, "left": 0},
+                wrapper_style = {"backgroundColor": c},
+                data = data_processed,    
+            ),
+            min_height="0",
+            flex="1",
+            width="100%",
+        ), 
+        spacing="0",
+        background_color=f"{c}10",
+        height="100%",
+        width="100%",
+        aspect_ratio="1/1",
+        border_radius="8px",
+    )
+
+def rowsboxes(domain, data) -> rx.Component:
+    b = rx.color_mode_cond(
+        light = "1px solid rgba(0, 0, 0, 0.1)",
+        dark  = "1px solid rgba(255, 255, 255, 0.1)"
+    )
+    return rx.box(
+        border = b,
+        width="100%",
+        height="60px",
+        border_radius="8px"
+    )
+
 def body() -> rx.Component:
     b = rx.cond(
         color_mode == "dark",
@@ -64,6 +135,7 @@ def body() -> rx.Component:
                             
                                 value = Status.style,
                                 on_change = lambda: Status.change_style,
+                                border_radius="8px"
                             ),
                             border_radius="8px 0px 8px 0px",
                             padding_left="8px",
@@ -84,14 +156,22 @@ def body() -> rx.Component:
 
             rx.cond(
                 Status.style == "grid",
-                rx.box(
-
-                    height="100%",
+                rx.grid(
+                    rx.foreach(
+                        Status.domain,
+                        lambda item: gridboxes(item["domain"], item["data"])
+                    ),
                     width="100%",
+                    gap = "8px",
+                    columns = "4"
                 ),
-                rx.box(
-                    height="100%",
+                rx.vstack(
+                    rx.foreach(
+                        Status.domain,
+                        lambda item: rowsboxes(item["domain"], item["data"])
+                    ),
                     width="100%",
+                    spacing="2"
                 ),
             ),
             padding="8px",
@@ -101,7 +181,7 @@ def body() -> rx.Component:
             width="100%"
             ),
         width="60%",
-        height="89vh"
+        flex="1"
     )
 
 def footer() -> rx.Component:
@@ -137,7 +217,7 @@ def footer() -> rx.Component:
         padding="8px",
         margin_top = "1vh",
     )
-@rx.page("/", title="FlexDash | Status")
+@rx.page("/", title="FlexDash | Status", on_load=Status.read_from_cloud)
 def status() -> rx.Component:
     return rx.scroll_area(
         rx.vstack(
