@@ -17,7 +17,10 @@ r = redis.Redis(
 )
 
 class Status(rx.State):
+
     style = "grid"
+    style_1 = "4"
+
     status = {
         "status": "YELLOW",
         "light": "#22C55E",
@@ -41,9 +44,12 @@ class Status(rx.State):
     
     @rx.event
     def change_style(self, value):
-        
         self.style = value
 
+    @rx.event
+    def change_grids(self, value):
+        self.style_1 = value
+        
     domain: list[domainDict] = []
     @rx.event
     def read_from_cloud(self):

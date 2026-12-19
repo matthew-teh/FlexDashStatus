@@ -68,7 +68,7 @@ def gridboxes(domain, data) -> rx.Component:
                 ),
                 rx.recharts.area(
                     data_key = "ms",
-                    stroke = c,
+                    stroke = f"{c}50",
                     fill = f"url(#{g_id})",
                     type_ = "natural",
                 ),
@@ -77,6 +77,7 @@ def gridboxes(domain, data) -> rx.Component:
                 margin= {"top": 20, "right": 0, "bottom":0, "left": 0},
                 wrapper_style = {"backgroundColor": c},
                 data = data_processed,    
+                height="100%"
             ),
             min_height="0",
             flex="1",
@@ -112,46 +113,93 @@ def body() -> rx.Component:
         rx.vstack(
             rx.hstack(
                 rx.hstack(
-                    rx.box(height="56px", width="20px", border_radius="8px", background_color=Status.status["light"]), # type: ignore
+                    rx.box(
+                        height="56px", 
+                        width="20px", 
+                        border_radius="8px", 
+                        background_color=Status.status["light"]
+                    ),
                     rx.vstack(
                         rx.text(Status.status["desc"], font_size="24px"),
                         rx.text(Status.status["desc1"], font_sizde="16px", opacity=0.8),
-                        spacing="1"
+                        spacing="0"
                     ),
                     background_color=f"{Status.status["light"]}15",
                     align="center",
-                    border_radius="8px 0px 8px 8px",
+                    border_radius="8px",
                     padding="8px",
                     spacing="2",
                     flex="1",
+                
                 ),
                 rx.vstack(
-                    rx.box(flex="1", width="100%", background_color=f"{Status.status["light"]}15", border_radius="0px 8px 8px 0px"),
-                    rx.box(
-                        rx.box(
-                            rx.segmented_control.root(
-                                rx.segmented_control.item(rx.icon("layout-grid", opacity=0.9, size=20), value="grid"),
-                                rx.segmented_control.item(rx.icon("rows-3", opacity=0.9, size=20), value="rows"),
-                            
-                                value = Status.style,
-                                on_change = lambda: Status.change_style,
-                                border_radius="8px"
+                    rx.hstack(
+                        rx.spacer(), 
+                        rx.dialog.root(
+                            rx.dialog.trigger(
+                                rx.vstack(
+                                    rx.icon("Settings", opacity=0.75),
+                                    width="60px", height="32px", 
+                                    background_color="var(--gray-2)",
+                                    _hover={"background_color": "var(--gray-3)"},
+                                    align="center", justify="center",
+                                    border_radius="8px",
+                                    
+                                    ),
+                                ),
+                            rx.dialog.content(
+                                rx.vstack(
+                                    rx.hstack(
+                                        rx.text("Edit Settings", font_size="24px"),
+                                        rx.dialog.close(rx.icon("x", opacity=0.75, _hover={"opacity": 1})),
+                                        justify="between",
+                                        width="100%",
+                                    ),
+                                    rx.card(
+                                        rx.vstack(
+                                            rx.text("Cards per row"),
+                                            rx.segmented_control.root(
+                                                rx.foreach(
+                                                    ["1", "2", "3", "4", "5", "6"],
+                                                    lambda item: rx.segmented_control.item(item, value=item),
+                                                ),
+                                                on_change = Status.change_grids,
+                                                value = Status.style_1
+                                            ),
+                                        ),
+
+                                    ),
+                                    
+                                ),
+                                width="50vw",
+                                height="50vh",
                             ),
-                            border_radius="8px 0px 8px 0px",
-                            padding_left="8px",
-                            padding_top="8px",
-                            background_color="var(--gray-1)",
+                            
+                            
+
                         ),
-                        background_color=f"{Status.status["light"]}15",
-                        border_radius="0px 0px 8px 0px",
+                        width="100%",
                     ),
-                    spacing="0",
-                    align="end",
-                    justify="end",
+                    rx.segmented_control.root(
+                        rx.segmented_control.item(rx.icon("layout-grid", opacity=0.75), value="grid", height="32px"),
+                        rx.segmented_control.item(rx.icon("rows-3", opacity=0.75), value="rows", height="32px"),
+                        width="120px",
+                        height="32px",
+                        value = Status.style,
+                        on_change= lambda: Status.change_style
+                    ),
+                    padding_left="8px",
+                    background_color="var(--gray-1)",
+                
+                    border_radius="0px",
+                    
+                    spacing="2",
                     height="100%",
+                    
                 ),
                 width="100%",
-                spacing="0"
+                spacing="0",
+                height="76px",
             ), # Making dual mode, grid and rows. Use Icon : layout-grid, rows-3
 
             rx.cond(
@@ -163,7 +211,7 @@ def body() -> rx.Component:
                     ),
                     width="100%",
                     gap = "8px",
-                    columns = "4"
+                    columns = Status.style_1,
                 ),
                 rx.vstack(
                     rx.foreach(
@@ -178,7 +226,8 @@ def body() -> rx.Component:
             border_radius="8px",
             border=b,
             height="100%",
-            width="100%"
+            width="100%",
+            spacing="2",
             ),
         width="60%",
         flex="1"
