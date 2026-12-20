@@ -9,6 +9,12 @@ class domainDict(TypedDict):
     domain: str
     data: list[dict[str, str]]
 
+class settingDict(TypedDict):
+    type : str
+    cards_per_row : str
+    data_showing_grid: list[int]
+    data_showing_rows: list[int]
+
 r = redis.Redis(
     host = 'localhost',
     port = 60010,
@@ -17,13 +23,16 @@ r = redis.Redis(
 )
 
 class Status(rx.State):
-
-    style = "grid"
-    style_1 = "4"
-
+    max_data_points = 100
+    settings: settingDict = {
+        "type" : "grid",
+        "cards_per_row": "4",
+        "data_showing_grid" : [0, 40],
+        "data_showing_rows" : [0, 100],
+    }
     status = {
         "status": "YELLOW",
-        "light": "#22C55E",
+        "light": "",
         "desc": "Degraded: FlexDash V1, V5, V6",
         "desc1": "FlexDash V1, V5 and V6 are temporary down. A developer is resolving the problem.",
     }
@@ -40,16 +49,24 @@ class Status(rx.State):
     
     @rx.event
     def set_light(self, args):
-        self.status["light"] = self.status_lights.get(f"{self.status["status"].upper()}_{args.upper()}")
+        self.status["light"] = cast(str, self.status_lights.get(f"{self.status["status"].upper()}_{args.upper()}")) # Fixed pylint error
     
     @rx.event
-    def change_style(self, value):
-        self.style = value
+    def change_type(self, value):
+        self.settings["type"] = value
 
     @rx.event
     def change_grids(self, value):
-        self.style_1 = value
-        
+        self.settings["cards_per_row"] = value
+
+    @rx.event
+    def set_dp_grid(self, value: list):
+        self.settings["data_showing_grid"] = value
+
+    @rx.event
+    def set_dp_rows(self, value: list):
+        self.settings["data_showing_rows"] = value
+
     domain: list[domainDict] = []
     @rx.event
     def read_from_cloud(self):
