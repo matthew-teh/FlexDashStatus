@@ -32,7 +32,7 @@ def header() -> rx.Component:
     )
 
 def gridboxes(domain, data) -> rx.Component:
-    d = domain.split("_")[1]
+    d = domain.split("_")[0]
     data_processed = data[Status.settings["data_showing_grid"][0] : Status.settings["data_showing_grid"][1]]
     c = rx.cond(
         data[0]["status"] == "UP",
@@ -45,7 +45,7 @@ def gridboxes(domain, data) -> rx.Component:
             rx.box(width="20px", height="20px", border_radius="8px", background_color=c),
             rx.text(d, font_size="16px"),
             rx.spacer(),
-            rx.text(f"{data[0]["ms"]}ms", font_size="13px", opacity=0.75),
+            rx.text(f"{data[-1]["ms"]}ms", font_size="13px", opacity=0.75),
             rx.text(),
             align="center",
             spacing="2",
@@ -96,7 +96,7 @@ def rowsboxes(domain, data) -> rx.Component:
         light = "1px solid rgba(0, 0, 0, 0.1)",
         dark  = "1px solid rgba(255, 255, 255, 0.1)"
     )
-    d = domain.split("_")[1]
+    d = domain.split("_")[0]
     c = rx.cond(
         data[0]["status"] == "UP",
         rx.color_mode_cond(light = "#16A34A", dark = "#22C55E"),
@@ -108,14 +108,14 @@ def rowsboxes(domain, data) -> rx.Component:
         rx.hstack(
             rx.box(background_color= c, width="16px",height="100%", border_radius="8px"),
             rx.text(d), 
-            width="12%",
+            width="14%",
             height="100%",
             align="center"
         ),
         rx.hstack(
             rx.separator(width="1px", height="80%"),
             rx.spacer(),
-            rx.text(f"{data[0]["ms"]}ms", opacity=0.8),
+            rx.text(f"{data[-1]["ms"]}ms", opacity=0.8),
             rx.spacer(),
             rx.separator(width="1px", height="80%"),
             width="10%",
@@ -126,8 +126,8 @@ def rowsboxes(domain, data) -> rx.Component:
             rx.recharts.area_chart(
                 rx.el.svg.defs(
                     rx.el.svg.linear_gradient(
-                        rx.el.svg.stop(offset="5%", stop_color= c, stop_opacity=0.8),
-                        rx.el.svg.stop(offset="95%", stop_color= c, stop_opacity=0.2),
+                        rx.el.svg.stop(offset="5%", stop_color= c, stop_opacity=0.2),
+                        rx.el.svg.stop(offset="95%", stop_color= c, stop_opacity=0.8),
                         id = r_id,
                         x1 = 0, x2 = 0, y1= 0, y2= 1
                     ),
@@ -167,7 +167,6 @@ def top_bar() -> rx.Component:
         "1px solid rgba(255, 255, 255, 0.1)",
         "1px solid rgba(0, 0, 0, 0.1)",
     )
-
     return rx.hstack(
         rx.hstack(
             rx.box(
@@ -340,12 +339,12 @@ def body() -> rx.Component:
         "1px solid rgba(255, 255, 255, 0.1)",
         "1px solid rgba(0, 0, 0, 0.1)",
     )
-
+    x = Status.domain[1]["data"].length() #type:ignore
     return rx.box(
         rx.vstack(
             top_bar(),
             rx.vstack(
-                rx.text("FlexDash APPS, showing last 200 pings, interval 1 minute", opacity=0.8),
+                rx.text(f"FlexDash APPS, showing last {x} pings, interval 1 minute, timeout 5000ms", opacity=0.8),
                 rx.cond(
                     Status.settings["type"] == "grid",
                     rx.grid(
@@ -368,7 +367,30 @@ def body() -> rx.Component:
                 ),
                 width="100%",
             ),
-
+            rx.vstack(
+                rx.text(f"Services, showing last {x} pings, interval 1 minute, timeout 5000ms", opacity=0.8),
+                rx.cond(
+                    Status.settings["type"] == "grid",
+                    rx.grid(
+                        rx.foreach(
+                            Status.domain1,
+                            lambda item: gridboxes(item["domain"], item["data"])
+                        ),
+                        width="100%",
+                        gap = "8px",
+                        columns = Status.settings["cards_per_row"],
+                    ),
+                    rx.vstack(
+                        rx.foreach(
+                            Status.domain1,
+                            lambda item: rowsboxes(item["domain"], item["data"])
+                        ),
+                        width="100%",
+                        spacing="2"
+                    ),
+                ),
+                width="100%",
+            ),
             padding="8px",
             border_radius="8px",
             border=b,

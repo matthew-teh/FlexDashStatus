@@ -31,13 +31,10 @@ to_add = [ # Auto add http:// at front.
     "localhost:60016_Network Time Protocol",
     "localhost:60017_Typesense Engine",'''
 for item in to_add:
-    for i in range(100):
-        if random.randint(0, 2) == 0:
-            pipe.lpush(item, f"{random.randint(100, 240)}ms_DOWN")
-        else:
-            pipe.lpush(item, f"{random.randint(100, 240)}ms_UP")
+    for i in range(250):
+        pipe.lpush(item, f"0ms_DOWN")
 
-    pipe.ltrim(item, 0, 99) 
+    pipe.ltrim(item, 0, 250) 
 
 
 pipe.execute()

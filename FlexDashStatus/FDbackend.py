@@ -1,9 +1,11 @@
 # For minimalism, I combined api and state here. 
 import reflex as rx
-import redis 
+import redis, os
 from reflex.style import resolved_color_mode
 from typing import TypedDict, cast, Literal
 from collections import deque
+from pathlib import Path
+from dotenv import load_dotenv
 
 class domainDict(TypedDict):
     domain: str
@@ -31,6 +33,7 @@ class Status(rx.State):
         "data_showing_rows" : [0, 100],
     }
     status = {
+        "admin": "auto",
         "status": "YELLOW",
         "light": "",
         "desc": "Degraded: FlexDash V1, V5, V6",
@@ -46,7 +49,9 @@ class Status(rx.State):
         "RED_LIGHT": "#DC2626"
     }
 
-    
+    domain: list[domainDict] = []
+    domain1: list[domainDict] = []
+
     @rx.event
     def set_light(self, args):
         self.status["light"] = cast(str, self.status_lights.get(f"{self.status["status"].upper()}_{args.upper()}")) # Fixed pylint error
@@ -67,7 +72,7 @@ class Status(rx.State):
     def set_dp_rows(self, value: list):
         self.settings["data_showing_rows"] = value
 
-    domain: list[domainDict] = []
+    
     @rx.event
     def read_from_cloud(self):
         self.domain = []
@@ -84,3 +89,11 @@ class Status(rx.State):
                 "domain" : key,
                 "data" : data_processed,
             })
+        d = deque(self.domain)
+        d.rotate(-1)
+        self.domain: list[domainDict] = list(d) 
+        self.domain1 = self.domain[10:]
+        self.domain = self.domain[:10]
+    @rx.event
+    def generate_desc(self):
+        pass

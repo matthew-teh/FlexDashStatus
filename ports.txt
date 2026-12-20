@@ -1,0 +1,30 @@
+# Copied from FlexDash, last update: FlexDash V8
+
+Services : 
+
+( DEV )
+DRAGONFLYDB : 65515
+NTP : 65516
+TYPEESNSE : 65517
+
+( PROD )
+DRAGONFLYDB : 60015
+NTP : 60016
+TYPESENSE : 60017
+
+V00 : 60000
+V01 : 60001
+V02 : 60002
+V03 : 60003
+V04 : 60004
+V05 : 60005
+V06 : 60006
+V07 : 60007
+V08 : 60008
+
+( UNALLOCATED )
+V09 : 60009
+V10 : 60010
+V11 : 60011
+
+# Total of 1 tunnel, 1 connection to cloudflare.
