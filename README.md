@@ -10,10 +10,6 @@ A FlexDash / PersonalDash status page. Mainly for monitoring.
 ## Version
 - FlexDashStatus V0, Latest Release [Website](status.flexdasboard.xyz)
 
-## How to run locally
-- Preferred os : WSL 2 / Debian 
-- TBC
-
 ## Website Preview
 ![Website Preview IMG](assets/preview.png)
 
