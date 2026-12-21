@@ -5,8 +5,11 @@ import time
 import httpx
 import ntplib
 import redis 
-import os
+import json
 
+from pathlib import Path
+
+STATUS_PATH = Path("FlexDashStatus/status.json")
 # target name format : Name_Link
 to_track = {
     "FlexDash Dev": "http://localhost:3000",
@@ -79,7 +82,7 @@ async def mainloop():
     while True:
         try:
             results = await track_all_links(to_track, timeout=5.0)
-
+        
             for result in results:
                 if result["up"]:
                     p.rpush(f"{result["name"]}_{result["link"]}", f"{result["ms"]}_UP")
@@ -90,6 +93,7 @@ async def mainloop():
             print(f"{time.ctime()} Status Check: Completed")
         except Exception as e:
             print(f"{time.ctime()} Status Check: Error {e}")
+
         await asyncio.sleep(10)
 
 r.flushdb()

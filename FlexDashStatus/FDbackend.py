@@ -1,6 +1,6 @@
 # For minimalism, I combined api and state here. 
 import reflex as rx
-import redis, os
+import redis, os, json
 from reflex.style import resolved_color_mode
 from typing import TypedDict, cast, Literal
 from collections import deque
@@ -24,6 +24,11 @@ r = redis.Redis(
     db = 0, 
 )
 
+def load_json():
+    with open("FlexDashStatus/status.json", 'r', encoding='utf-8') as f:
+        data = json.load(f)
+        return data
+    
 class Status(rx.State):
     max_data_points = 100
     settings: settingDict = {
@@ -32,13 +37,7 @@ class Status(rx.State):
         "data_showing_grid" : [0, 40],
         "data_showing_rows" : [0, 100],
     }
-    status = {
-        "admin": "auto",
-        "status": "YELLOW",
-        "light": "",
-        "desc": "Degraded: FlexDash V1, V5, V6",
-        "desc1": "FlexDash V1, V5 and V6 are temporary down. A developer is resolving the problem.",
-    }
+    status: dict = {}
 
     status_lights: dict[str, str] = {
         "GREEN_DARK": "#22C55E",
@@ -51,6 +50,10 @@ class Status(rx.State):
 
     domain: list[domainDict] = []
     domain1: list[domainDict] = []
+
+    @rx.event
+    def load_status(self):
+        self.status = load_json()
 
     @rx.event
     def set_light(self, args):
@@ -94,6 +97,43 @@ class Status(rx.State):
         self.domain: list[domainDict] = list(d) 
         self.domain1 = self.domain[10:]
         self.domain = self.domain[:10]
-    @rx.event
-    def generate_desc(self):
-        pass
+
+
+
+class Admin(rx.State):
+    authenticated = False
+    status = load_json()
+
+    pswd = ""
+    desc0, desc1 = "", ""
+
+    def pswd_change(self, value):     
+        self.pswd = value   
+
+    def pswd_verify(self):
+        load_dotenv()
+
+        if self.pswd == os.getenv("PASS"):
+            self.authenticated = True
+            self.pswd = ""
+            yield rx.toast.success("Welcome", position="top-center")
+        else:
+            yield rx.toast.warning("Wrong password", position="top-center")
+
+    def change_mode(self, value):
+        self.status["mode"] = value
+
+    def change_status(self, value):
+        self.status["status"] = value
+
+    def save(self):
+        with open('FlexDashStatus/status.json', 'w', encoding="utf-8") as f:
+            json.dump(self.status, f, indent = 4)
+        self.authenticated = False
+        self.pswd = ""
+
+    def cdesc0(self, value):
+        self.status["desc"] = value
+
+    def cdesc1(self, value):
+        self.status["desc1"] = value

@@ -1,5 +1,5 @@
 import reflex as rx
-from .FDbackend import Status
+from .FDbackend import Status, Admin
 from reflex.style import set_color_mode, color_mode, resolved_color_mode
 
 def header() -> rx.Component:
@@ -139,9 +139,9 @@ def rowsboxes(domain, data) -> rx.Component:
                     fill = f"url(#{r_id})",
                     type_ = "natural",
                 ),
-                rx.recharts.y_axis(domain=[0, "auto"], hide=True),
+                rx.recharts.y_axis(domain=[0, "5000"], hide=True),
                 rx.recharts.graphing_tooltip(),
-                margin = {"top": 0, "right": 0, "bottom" : 0, "left": 0},
+                margin = {"top": 5, "right": 0, "bottom" : 0, "left": 0},
                 wrapper_style = {"backgroundColor": c},
                 data = data_processed,
                 height="100%",
@@ -423,7 +423,8 @@ def footer() -> rx.Component:
                 cursor="pointer",
                 opacity=1,
                 _hover={"opacity": 0.5},
-                transition="all 0.2s ease"
+                transition="all 0.2s ease",
+                on_click=rx.redirect("https://github.com/matthew-teh/FlexDashStatus", is_external=True)
             ),
             spacing="1",
             align="center",
@@ -436,7 +437,7 @@ def footer() -> rx.Component:
         padding="8px",
         margin_top = "1vh",
     )
-@rx.page("/", title="FlexDash | Status", on_load=Status.read_from_cloud)
+@rx.page("/", title="FlexDash | Status", on_load=[Status.read_from_cloud, Status.load_status])
 def status() -> rx.Component:
     return rx.scroll_area(
         rx.vstack(
@@ -454,6 +455,95 @@ def status() -> rx.Component:
         on_mount=Status.set_light(resolved_color_mode)
     )
 
+@rx.page("/admin", "FlexDash Status | Admin")
+def admin() -> rx.Component:
+    return rx.vstack(
+        header(),
+
+        rx.box(
+            rx.cond(
+                Admin.authenticated,
+                rx.vstack(
+                    rx.heading("FlexDash Status Admin Panel"),
+                    rx.text("Edit Status page."),
+                    rx.card(
+                        rx.vstack(
+                            rx.text("Mode"),
+                            rx.segmented_control.root(
+                                rx.segmented_control.item("manual", value="manual"),
+                                rx.segmented_control.item("maintain", value = "maintain"),
+                                value= Admin.status["mode"],
+                                on_change=lambda: Admin.change_mode
+                            ),
+                            rx.text("Light"),
+                            rx.segmented_control.root(
+                                rx.segmented_control.item("green", value= "GREEN"),
+                                rx.segmented_control.item("yellow", value= "YELLOW"),
+                                rx.segmented_control.item("red", value= "RED"),
+                                value= Admin.status["status"],
+                                on_change= lambda: Admin.change_status
+                            ),
+                            rx.text("Description 0"),
+                            rx.input(
+                                placeholder = Admin.status["desc"],
+                                width="100%",
+                                disabled = rx.cond(Admin.status["mode"] == "maintain", True, False),
+                                value= Admin.desc0,
+                                on_change= Admin.cdesc0
+                            ),
+                            rx.text("Description 1"),
+                            rx.input(
+                                placeholder = Admin.status["desc1"],
+                                width="100%",
+                                disabled = rx.cond(Admin.status["mode"] == "maintain", True, False),
+                                value= Admin.desc1,
+                                on_change= Admin.cdesc1
+                            ),
+                            width="100%",
+                        ),
+                        width="100%"
+                    ),
+                    rx.hstack(
+                        rx.button("SAVE & EXIT", on_click = lambda: Admin.save),
+                        width="100%",
+                        align="center",
+                        justify="end",
+                    ),
+                    padding="8px",
+                ),
+                rx.vstack(
+                    rx.card(
+                        rx.vstack(
+                            rx.text("Authenticate to FlexDash Status Editing"),
+                            rx.text("Password"),
+                            rx.hstack(
+                                rx.input(placeholder="********", type="password", flex="1", value=Admin.pswd, on_change=Admin.pswd_change),
+                                rx.button("Enter", on_click=Admin.pswd_verify),
+                                width="100%"
+                            ),
+                        ),
+                    ),
+                    align="center", justify="center",
+                    height="100%",
+                    width="100%"
+                ),
+            ),
+            height="94vh",
+            width="60%",
+            border= rx.cond(
+                color_mode == "dark",
+                "1px solid rgba(255, 255, 255, 0.1)",
+                "1px solid rgba(0, 0, 0, 0.1)",
+            ),
+            border_radius="8px",
+        ),
+    
+        footer(),
+        spacing="1",
+        height="100vh",
+        width="100vw",
+        align="center",
+    )
 style = {
     "font_family": "Google Sans Flex"
 }
@@ -464,3 +554,4 @@ app = rx.App(
         "https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@1..144,1..1000&display=swap"
     ]
 )
+
